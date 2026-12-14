@@ -1,0 +1,69 @@
+{
+  "app": {
+    "title": "Notice 101"
+  },
+  "language": {
+    "switch_label": "বাংলা",
+    "switch_tooltip": "Switch to Bangla"
+  },
+  "notices": {
+    "title": "Notices",
+    "mark_all_read": "Mark all read",
+    "new_label": "New",
+    "unread_count": {
+      "zero": "No unread notices",
+      "one": "{} unread notice",
+      "other": "{} unread notices"
+    }
+  },
+  "filters": {
+    "all": "All",
+    "unread": "Unread"
+  },
+  "category": {
+    "exams": "Exams",
+    "classes": "Classes",
+    "general": "General"
+  },
+  "time": {
+    "just_now": "Just now",
+    "minutes_ago": "{} min ago",
+    "hours_ago": "{} h ago",
+    "yesterday": "Yesterday"
+  },
+  "states": {
+    "empty_title": "No notices yet",
+    "empty_message": "New notices from your school show up here",
+    "caught_up_title": "You're all caught up",
+    "caught_up_message": "There are no unread notices right now",
+    "error_title": "Couldn't load notices",
+    "error_message": "Check your connection and try again.",
+    "retry": "Retry"
+  },
+  "feedback": {
+    "mark_read_failed": "Couldn't mark as read",
+    "mark_all_read_failed": "Couldn't mark all as read",
+    "all_marked_read": "All notices marked as read",
+    "marked_read": "Marked as read",
+    "marked_unread": "Marked as unread",
+    "retry": "RETRY",
+    "undo": "UNDO"
+  },
+  "failures": {
+    "network": "Check your connection and try again.",
+    "server": "Something went wrong on our side. Please try again.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "a11y": {
+    "unread": "Unread",
+    "read": "Read",
+    "expand": "Tap to open",
+    "collapse": "Tap to close",
+    "attachment": "Attachment"
+  },
+  "debug": {
+    "menu": "Debug options",
+    "fail_next_load": "Fail next load",
+    "fail_next_save": "Fail next save"
+  }
+}
