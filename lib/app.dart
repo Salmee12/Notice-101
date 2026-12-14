@@ -36,6 +36,12 @@ Widget bootstrapApp({List<Override> overrides = const []}) {
     supportedLocales: AppConstants.supportedLocales,
     path: AppConstants.translationsPath,
     fallbackLocale: AppConstants.fallbackLocale,
-    child: ProviderScope(overrides: overrides, child: const NoticeApp()),
+    child: ProviderScope(
+      overrides: overrides,
+      // Riverpod 3 retries failed providers by default. The brief wants an
+      // error state with a manual Retry, so automatic retries are off.
+      retry: (retryCount, error) => null,
+      child: const NoticeApp(),
+    ),
   );
 }

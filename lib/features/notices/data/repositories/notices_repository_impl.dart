@@ -62,9 +62,7 @@ class NoticesRepositoryImpl implements NoticesRepository {
         DioExceptionType.connectionTimeout ||
         DioExceptionType.sendTimeout ||
         DioExceptionType.receiveTimeout => const NetworkException(),
-        DioExceptionType.badResponse => ServerException(
-          e.response?.statusCode,
-        ),
+        DioExceptionType.badResponse => ServerException(e.response?.statusCode),
         _ => const UnknownException(),
       };
     } catch (e, stack) {
