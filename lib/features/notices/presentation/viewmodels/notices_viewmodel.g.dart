@@ -48,7 +48,7 @@ final class NoticesViewModelProvider
   NoticesViewModel create() => NoticesViewModel();
 }
 
-String _$noticesViewModelHash() => r'1606b62ac45884fa6acca626424f9781b54960fc';
+String _$noticesViewModelHash() => r'c1281920dee2ec392189bcd7603982c0a29fc1dc';
 
 /// Loads the notices and owns every change to them.
 ///

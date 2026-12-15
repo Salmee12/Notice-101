@@ -29,7 +29,16 @@ class NoticesViewModel extends _$NoticesViewModel {
   Future<void> refresh() async {
     try {
       final notices = await _repository.getNotices();
-      if (ref.mounted) state = AsyncData(NoticesState(notices: notices));
+      if (!ref.mounted) return;
+      final latest = state.value ?? NoticesState(notices: notices);
+      // The server may have answered before a running save reached it, so
+      // keep those notices read; the save itself still rolls back on failure.
+      final saving = latest.isMarkingAll
+          ? {for (final n in notices) n.id}
+          : latest.savingIds;
+      state = AsyncData(
+        latest.copyWith(notices: _setRead(notices, saving, isRead: true)),
+      );
     } catch (error, stack) {
       if (ref.mounted) state = AsyncError(error, stack);
     }

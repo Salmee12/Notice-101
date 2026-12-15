@@ -12,6 +12,10 @@ abstract final class AppColors {
   static const Color ink = Color(0xFF0F2530);
   static const Color alert = Color(0xFFE5484D);
 
+  /// Darker [brand] for text and filled controls: [brand] on white is only
+  /// 3.7:1, below the 4.5:1 accessibility minimum. This is 5.4:1.
+  static const Color brandDeep = Color(0xFF0E7490);
+
   // Supporting tones derived from the palette.
   static const Color white = Color(0xFFFFFFFF);
   static const Color slate = Color(0xFF5B6B75);
@@ -33,9 +37,7 @@ abstract final class AppColors {
 class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   const AppSemanticColors({
     required this.skeleton,
-    required this.iconTile,
     required this.cardBorder,
-    required this.unreadAccent,
     required this.snackbarAction,
     required this.errorTile,
     required this.readOpacity,
@@ -44,14 +46,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   /// Placeholder bars shown while loading.
   final Color skeleton;
 
-  /// Background of the small category icon tile on each card.
-  final Color iconTile;
-
   /// Outline of notice cards.
   final Color cardBorder;
-
-  /// "New" label and unread dot.
-  final Color unreadAccent;
 
   /// Action text on the dark snackbar (e.g. RETRY).
   final Color snackbarAction;
@@ -59,14 +55,13 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   /// Soft circle behind the error icon.
   final Color errorTile;
 
-  /// Opacity applied to read notices so they fade back.
+  /// Opacity of a read notice's icon. Its text fades through
+  /// `onSurfaceVariant` instead, which stays readable.
   final double readOpacity;
 
   static const light = AppSemanticColors(
     skeleton: AppColors.skeletonLight,
-    iconTile: AppColors.mist,
     cardBorder: AppColors.line,
-    unreadAccent: AppColors.brand,
     snackbarAction: AppColors.amber,
     errorTile: Color(0xFFFBE4E2),
     readOpacity: 0.55,
@@ -74,9 +69,7 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
 
   static const dark = AppSemanticColors(
     skeleton: AppColors.inkRaised,
-    iconTile: AppColors.inkRaised,
     cardBorder: AppColors.lineDark,
-    unreadAccent: AppColors.brandOnDark,
     snackbarAction: AppColors.amber,
     errorTile: Color(0xFF3A1F24),
     readOpacity: 0.5,
@@ -85,18 +78,14 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   @override
   AppSemanticColors copyWith({
     Color? skeleton,
-    Color? iconTile,
     Color? cardBorder,
-    Color? unreadAccent,
     Color? snackbarAction,
     Color? errorTile,
     double? readOpacity,
   }) {
     return AppSemanticColors(
       skeleton: skeleton ?? this.skeleton,
-      iconTile: iconTile ?? this.iconTile,
       cardBorder: cardBorder ?? this.cardBorder,
-      unreadAccent: unreadAccent ?? this.unreadAccent,
       snackbarAction: snackbarAction ?? this.snackbarAction,
       errorTile: errorTile ?? this.errorTile,
       readOpacity: readOpacity ?? this.readOpacity,
@@ -108,9 +97,7 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     if (other == null) return this;
     return AppSemanticColors(
       skeleton: Color.lerp(skeleton, other.skeleton, t)!,
-      iconTile: Color.lerp(iconTile, other.iconTile, t)!,
       cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
-      unreadAccent: Color.lerp(unreadAccent, other.unreadAccent, t)!,
       snackbarAction: Color.lerp(snackbarAction, other.snackbarAction, t)!,
       errorTile: Color.lerp(errorTile, other.errorTile, t)!,
       readOpacity: readOpacity + (other.readOpacity - readOpacity) * t,

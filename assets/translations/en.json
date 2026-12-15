@@ -3,8 +3,7 @@
     "title": "Notice 101"
   },
   "language": {
-    "switch_label": "বাংলা",
-    "switch_tooltip": "Switch to Bangla"
+    "switch_label": "বাংলা"
   },
   "notices": {
     "title": "Notices",
@@ -37,7 +36,6 @@
     "caught_up_title": "You're all caught up",
     "caught_up_message": "There are no unread notices right now",
     "error_title": "Couldn't load notices",
-    "error_message": "Check your connection and try again.",
     "retry": "Retry"
   },
   "feedback": {
@@ -55,14 +53,10 @@
     "unknown": "Something went wrong. Please try again."
   },
   "a11y": {
-    "unread": "Unread",
-    "read": "Read",
-    "expand": "Tap to open",
-    "collapse": "Tap to close",
+    "loading": "Loading notices",
     "attachment": "Attachment"
   },
   "debug": {
-    "menu": "Debug options",
     "fail_next_load": "Fail next load",
     "fail_next_save": "Fail next save"
   }

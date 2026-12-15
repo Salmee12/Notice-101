@@ -6,17 +6,18 @@ import 'app_text_styles.dart';
 
 /// Light and dark [ThemeData] built from the brief's palette.
 abstract final class AppTheme {
-  static ThemeData get light => _build(_lightScheme, AppSemanticColors.light);
+  static final ThemeData light = _build(_lightScheme, AppSemanticColors.light);
 
-  static ThemeData get dark => _build(_darkScheme, AppSemanticColors.dark);
+  static final ThemeData dark = _build(_darkScheme, AppSemanticColors.dark);
 
   static final ColorScheme _lightScheme =
       ColorScheme.fromSeed(
         seedColor: AppColors.brand,
         brightness: Brightness.light,
       ).copyWith(
-        primary: AppColors.brand,
+        primary: AppColors.brandDeep,
         onPrimary: AppColors.white,
+        secondary: AppColors.brand,
         primaryContainer: AppColors.mist,
         onPrimaryContainer: AppColors.ink,
         surface: AppColors.white,
@@ -37,6 +38,7 @@ abstract final class AppTheme {
       ).copyWith(
         primary: AppColors.brandOnDark,
         onPrimary: AppColors.ink,
+        secondary: AppColors.brandOnDark,
         primaryContainer: AppColors.inkRaised,
         onPrimaryContainer: AppColors.mist,
         surface: AppColors.inkDeep,

@@ -3,12 +3,11 @@
     "title": "নোটিশ ১০১"
   },
   "language": {
-    "switch_label": "English",
-    "switch_tooltip": "ইংরেজিতে দেখুন"
+    "switch_label": "English"
   },
   "notices": {
     "title": "নোটিশ",
-    "mark_all_read": "সব পড়া হয়েছে",
+    "mark_all_read": "সব পঠিত করুন",
     "new_label": "নতুন",
     "unread_count": {
       "zero": "কোনো অপঠিত নোটিশ নেই",
@@ -37,7 +36,6 @@
     "caught_up_title": "সব নোটিশ পড়া হয়ে গেছে",
     "caught_up_message": "এই মুহূর্তে কোনো অপঠিত নোটিশ নেই",
     "error_title": "নোটিশ লোড করা যায়নি",
-    "error_message": "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
     "retry": "আবার চেষ্টা করুন"
   },
   "feedback": {
@@ -55,14 +53,10 @@
     "unknown": "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।"
   },
   "a11y": {
-    "unread": "অপঠিত",
-    "read": "পঠিত",
-    "expand": "খুলতে ট্যাপ করুন",
-    "collapse": "বন্ধ করতে ট্যাপ করুন",
+    "loading": "নোটিশ লোড হচ্ছে",
     "attachment": "সংযুক্তি"
   },
   "debug": {
-    "menu": "ডিবাগ অপশন",
     "fail_next_load": "পরের লোড ব্যর্থ করুন",
     "fail_next_save": "পরের সেভ ব্যর্থ করুন"
   }

@@ -1,56 +1,12 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:notice_101/core/errors/app_exception.dart';
 import 'package:notice_101/features/notices/data/providers/notices_data_providers.dart';
-import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
-import 'package:notice_101/features/notices/domain/repositories/notices_repository.dart';
 import 'package:notice_101/features/notices/presentation/providers/notices_providers.dart';
 import 'package:notice_101/features/notices/presentation/viewmodels/notice_filter_viewmodel.dart';
 import 'package:notice_101/features/notices/presentation/viewmodels/notices_viewmodel.dart';
 
-/// A repository whose saves wait on [gate] and fail when [failSaves] is set,
-/// so a test can look at the screen state while a save is still running.
-class FakeNoticesRepository implements NoticesRepository {
-  FakeNoticesRepository(this.notices);
-
-  final List<Notice> notices;
-  Completer<void> gate = Completer<void>();
-  bool failSaves = false;
-  int saveCalls = 0;
-
-  @override
-  Future<List<Notice>> getNotices() async => notices;
-
-  @override
-  Future<void> markRead(String id) => _save();
-
-  @override
-  Future<void> markAllRead() => _save();
-
-  Future<void> _save() async {
-    saveCalls++;
-    await gate.future;
-    if (failSaves) throw const ServerException(500);
-  }
-}
-
-Notice notice(
-  String id, {
-  bool isRead = false,
-  NoticeCategory category = NoticeCategory.general,
-}) => Notice(
-  id: id,
-  category: category,
-  titleEn: 'Title $id',
-  titleBn: 'শিরোনাম $id',
-  bodyEn: 'Body $id',
-  bodyBn: 'বিবরণ $id',
-  publishedAt: DateTime(2026, 12, 14),
-  isRead: isRead,
-);
+import 'fake_notices_repository.dart';
 
 void main() {
   late FakeNoticesRepository repository;
@@ -156,6 +112,26 @@ void main() {
     expect(isRead('c'), isTrue, reason: 'was already read before');
     expect(state.lastFailure?.isMarkAll, isTrue);
     expect(state.isMarkingAll, isFalse);
+  });
+
+  test('a refresh during a save keeps the notice read and open', () async {
+    final save = viewModel().toggle('a');
+
+    // The fake server still answers with "a" unread.
+    await viewModel().refresh();
+
+    expect(isRead('a'), isTrue);
+    expect(isRead('b'), isFalse);
+    expect(
+      container.read(noticesViewModelProvider).requireValue.expandedId,
+      'a',
+    );
+
+    repository
+      ..failSaves = true
+      ..gate.complete();
+    await save;
+    expect(isRead('a'), isFalse, reason: 'the save still rolls back');
   });
 
   test('filters: unread keeps the opened card, categories match', () async {
