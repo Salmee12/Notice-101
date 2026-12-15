@@ -60,6 +60,29 @@ dev_dependencies:
   freezed: ^3.2.3
   json_serializable: ^6.11.2
   mocktail: ^1.0.5
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.7
+
+# App icon. Regenerate with: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: assets/branding/app_icon.png
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#FFFFFF"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/branding/app_icon.png
+  # Keeps the board's corners inside round launcher icons.
+  adaptive_icon_foreground_inset: 24
+
+# Splash screen. Regenerate with: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/branding/app_icon.png
+  web: false
+  # Android 12+ always shows the app icon itself; only the colour is set.
+  android_12:
+    color: "#FFFFFF"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
