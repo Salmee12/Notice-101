@@ -14,7 +14,7 @@ class FakeNoticesRepository implements NoticesRepository {
 
   /// Late, so it is created inside the test: a completer made in `setUp`
   /// belongs to the real clock and never finishes under a widget test's.
-  late final Completer<void> gate = Completer<void>();
+  late Completer<void> gate = Completer<void>();
   bool failSaves = false;
   bool failLoads = false;
   int saveCalls = 0;
@@ -29,12 +29,15 @@ class FakeNoticesRepository implements NoticesRepository {
   Future<void> markRead(String id) => _save();
 
   @override
+  Future<void> markUnread(String id) => _save();
+
+  @override
   Future<void> markAllRead() => _save();
 
   Future<void> _save() async {
     saveCalls++;
     await gate.future;
-    if (failSaves) throw const ServerException(500);
+    if (failSaves) throw const ServerException();
   }
 }
 
@@ -42,6 +45,7 @@ Notice notice(
   String id, {
   bool isRead = false,
   NoticeCategory category = NoticeCategory.general,
+  String? link,
 }) => Notice(
   id: id,
   category: category,
@@ -51,4 +55,5 @@ Notice notice(
   bodyBn: 'বিবরণ $id',
   publishedAt: DateTime(2026, 12, 14),
   isRead: isRead,
+  link: link,
 );

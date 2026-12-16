@@ -21,14 +21,11 @@ class NoticesRepositoryImpl implements NoticesRepository {
   @override
   Future<List<Notice>> getNotices() => _guard(() async {
     final response = await _remote.fetchNotices();
-    final readLocally = await _local.readIds();
+    final flags = await _local.readFlags();
 
     final notices = [
       for (final dto in response.notices)
-        if (readLocally.contains(dto.id))
-          dto.toEntity().copyWith(isRead: true)
-        else
-          dto.toEntity(),
+        dto.toEntity().copyWith(isRead: flags[dto.id] ?? dto.isRead),
     ]..sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
 
     _knownIds = {for (final n in notices) n.id};
@@ -40,13 +37,19 @@ class NoticesRepositoryImpl implements NoticesRepository {
   @override
   Future<void> markRead(String id) => _guard(() async {
     await _remote.markRead(id);
-    await _local.addReadIds([id]);
+    await _local.saveFlags([id], isRead: true);
+  });
+
+  @override
+  Future<void> markUnread(String id) => _guard(() async {
+    await _remote.markUnread(id);
+    await _local.saveFlags([id], isRead: false);
   });
 
   @override
   Future<void> markAllRead() => _guard(() async {
     await _remote.markAllRead();
-    await _local.addReadIds(_knownIds);
+    await _local.saveFlags(_knownIds, isRead: true);
   });
 
   /// Turns every error into an [AppException], so no raw error can reach
@@ -62,7 +65,7 @@ class NoticesRepositoryImpl implements NoticesRepository {
         DioExceptionType.connectionTimeout ||
         DioExceptionType.sendTimeout ||
         DioExceptionType.receiveTimeout => const NetworkException(),
-        DioExceptionType.badResponse => ServerException(e.response?.statusCode),
+        DioExceptionType.badResponse => const ServerException(),
         _ => const UnknownException(),
       };
     } catch (e, stack) {

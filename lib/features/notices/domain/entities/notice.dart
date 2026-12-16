@@ -20,7 +20,7 @@ abstract class Notice with _$Notice {
     required DateTime publishedAt,
     required bool isRead,
 
-    /// Optional link, shown as an attachment chip (bonus feature).
+    /// Optional link, shown as an attachment chip.
     String? link,
   }) = _Notice;
 

@@ -19,9 +19,7 @@ final class NetworkException extends AppException {
 
 /// The server answered with an error.
 final class ServerException extends AppException {
-  const ServerException([this.statusCode]);
-
-  final int? statusCode;
+  const ServerException();
 
   @override
   String get messageKey => 'failures.server';

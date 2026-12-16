@@ -14,6 +14,9 @@ abstract interface class NoticesRepository {
   /// Marks one notice as read on the server and in local storage.
   Future<void> markRead(String id);
 
+  /// Marks one notice as unread on the server and in local storage.
+  Future<void> markUnread(String id);
+
   /// Marks every notice as read on the server and in local storage.
   Future<void> markAllRead();
 }

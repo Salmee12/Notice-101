@@ -22,4 +22,5 @@ abstract final class AppConstants {
 
   // Local storage.
   static const String readNoticeIdsKey = 'read_notice_ids';
+  static const String unreadNoticeIdsKey = 'unread_notice_ids';
 }

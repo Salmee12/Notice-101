@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/errors/app_exception.dart';
 import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/widgets/action_snack_bar.dart';
 import '../../../../../core/widgets/app_menu_button.dart';
 import '../../../../../core/widgets/error_view.dart';
 import '../../viewmodels/notices_state.dart';
@@ -87,26 +88,21 @@ class NoticesScreen extends ConsumerWidget {
     final viewModel = ref.read(noticesViewModelProvider.notifier);
     final id = failure.noticeId;
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          // Snackbars with an action otherwise stay until dismissed.
-          persist: false,
-          duration: const Duration(seconds: 6),
-          content: Text(
-            context.tr(
-              id == null
-                  ? 'feedback.mark_all_read_failed'
-                  : 'feedback.mark_read_failed',
-            ),
-          ),
-          action: SnackBarAction(
-            label: context.tr('feedback.retry'),
-            onPressed: () =>
-                id == null ? viewModel.markAllRead() : viewModel.markRead(id),
-          ),
-        ),
-      );
+    showActionSnackBar(
+      context,
+      message: context.tr(
+        id == null
+            ? 'feedback.mark_all_read_failed'
+            : failure.isRead
+            ? 'feedback.mark_read_failed'
+            : 'feedback.mark_unread_failed',
+      ),
+      actionLabel: context.tr('feedback.retry'),
+      onAction: () => id == null
+          ? viewModel.markAllRead()
+          : failure.isRead
+          ? viewModel.markRead(id)
+          : viewModel.markUnread(id),
+    );
   }
 }

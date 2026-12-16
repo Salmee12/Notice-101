@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../data/providers/notices_data_providers.dart';
 import '../../domain/entities/notice.dart';
 import '../../domain/repositories/notices_repository.dart';
+import 'notice_filter_viewmodel.dart';
 import 'notices_state.dart';
 
 part 'notices_viewmodel.g.dart';
@@ -18,6 +19,14 @@ class NoticesViewModel extends _$NoticesViewModel {
 
   @override
   Future<NoticesState> build() async {
+    // Close the open card when the chip changes: "Unread" keeps an open card
+    // visible, so a read one opened under "All" would show up there.
+    ref.listen(noticeFilterViewModelProvider, (_, _) {
+      if (state case AsyncData(:final value)) {
+        state = AsyncData(value.copyWith(expandedId: null));
+      }
+    });
+
     final notices = await ref.watch(noticesRepositoryProvider).getNotices();
     return NoticesState(notices: notices);
   }
@@ -32,12 +41,20 @@ class NoticesViewModel extends _$NoticesViewModel {
       if (!ref.mounted) return;
       final latest = state.value ?? NoticesState(notices: notices);
       // The server may have answered before a running save reached it, so
-      // keep those notices read; the save itself still rolls back on failure.
-      final saving = latest.isMarkingAll
-          ? {for (final n in notices) n.id}
-          : latest.savingIds;
+      // keep what is on screen for those notices; the save itself still rolls
+      // back on failure.
+      final saving = {
+        for (final n in latest.notices)
+          if (latest.isMarkingAll || latest.savingIds.contains(n.id))
+            n.id: n.isRead,
+      };
       state = AsyncData(
-        latest.copyWith(notices: _setRead(notices, saving, isRead: true)),
+        latest.copyWith(
+          notices: [
+            for (final n in notices)
+              n.copyWith(isRead: saving[n.id] ?? n.isRead),
+          ],
+        ),
       );
     } catch (error, stack) {
       if (ref.mounted) state = AsyncError(error, stack);
@@ -55,41 +72,54 @@ class NoticesViewModel extends _$NoticesViewModel {
     if (opening) await markRead(id);
   }
 
-  /// Also used by the snackbar's Retry.
-  Future<void> markRead(String id) async {
+  /// Like [markUnread], returns true once saved, and false if it failed or
+  /// there was nothing to do.
+  Future<bool> markRead(String id) => _saveOne(id, isRead: true);
+
+  Future<bool> markUnread(String id) => _saveOne(id, isRead: false);
+
+  // shortcut: if an unread save and a "Mark all read" tapped during it both
+  // fail, that notice shows unread until a refresh; queue saves if it matters.
+  Future<bool> _saveOne(String id, {required bool isRead}) async {
     final current = state.value;
-    if (current == null || current.savingIds.contains(id)) return;
+    if (current == null ||
+        current.isMarkingAll ||
+        current.savingIds.contains(id)) {
+      return false;
+    }
     final notice = current.notices.where((n) => n.id == id).firstOrNull;
-    if (notice == null || notice.isRead) return;
+    if (notice == null || notice.isRead == isRead) return false;
 
     state = AsyncData(
       current.copyWith(
-        notices: _setRead(current.notices, {id}, isRead: true),
+        notices: _setRead(current.notices, {id}, isRead: isRead),
         savingIds: {...current.savingIds, id},
       ),
     );
 
     SaveFailure? failure;
     try {
-      await _repository.markRead(id);
+      await (isRead ? _repository.markRead(id) : _repository.markUnread(id));
     } catch (_) {
-      failure = SaveFailure.markRead(id);
+      failure = SaveFailure.one(id, isRead: isRead);
     }
-    if (!ref.mounted) return;
+    if (!ref.mounted) return false;
 
     // Work on the latest state, not the snapshot from before the save, so
     // changes made meanwhile are kept.
     final latest = state.value;
-    if (latest == null) return;
+    // No longer listed as saving: "Mark all read" has saved it meanwhile.
+    if (latest == null || !latest.savingIds.contains(id)) return false;
     state = AsyncData(
       latest.copyWith(
         notices: failure == null
             ? latest.notices
-            : _setRead(latest.notices, {id}, isRead: false),
+            : _setRead(latest.notices, {id}, isRead: !isRead),
         savingIds: {...latest.savingIds}..remove(id),
         lastFailure: failure ?? latest.lastFailure,
       ),
     );
+    return failure == null;
   }
 
   Future<void> markAllRead() async {
@@ -120,10 +150,12 @@ class NoticesViewModel extends _$NoticesViewModel {
     if (latest == null) return;
     state = AsyncData(
       latest.copyWith(
-        // Roll back only the notices this call changed.
+        // Success covers every notice, even one whose own save failed or is
+        // still running. Failure rolls back only what this call changed.
         notices: failure == null
-            ? latest.notices
+            ? [for (final n in latest.notices) n.copyWith(isRead: true)]
             : _setRead(latest.notices, unreadIds, isRead: false),
+        savingIds: failure == null ? {} : latest.savingIds,
         isMarkingAll: false,
         lastFailure: failure ?? latest.lastFailure,
       ),

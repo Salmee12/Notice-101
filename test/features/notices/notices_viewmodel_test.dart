@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notice_101/features/notices/data/providers/notices_data_providers.dart';
@@ -114,6 +116,38 @@ void main() {
     expect(state.isMarkingAll, isFalse);
   });
 
+  for (final allFirst in [false, true]) {
+    test('mark all read wins over a failed single save '
+        '(mark all finishes ${allFirst ? 'first' : 'last'})', () async {
+      final single = viewModel().markRead('a');
+      final singleGate = repository.gate;
+      repository.gate = Completer<void>();
+      final all = viewModel().markAllRead();
+
+      Future<void> failSingle() {
+        repository.failSaves = true;
+        singleGate.complete();
+        return single;
+      }
+
+      Future<void> finishAll() {
+        repository.failSaves = false;
+        repository.gate.complete();
+        return all;
+      }
+
+      if (allFirst) {
+        await finishAll();
+        await failSingle();
+      } else {
+        await failSingle();
+        await finishAll();
+      }
+
+      expect(container.read(unreadCountProvider), 0);
+    });
+  }
+
   test('a refresh during a save keeps the notice read and open', () async {
     final save = viewModel().toggle('a');
 
@@ -134,6 +168,38 @@ void main() {
     expect(isRead('a'), isFalse, reason: 'the save still rolls back');
   });
 
+  test('mark unread is optimistic, kept by a refresh, rolled back', () async {
+    final save = viewModel().markUnread('c');
+    expect(isRead('c'), isFalse);
+
+    // The fake server still answers with "c" read.
+    await viewModel().refresh();
+    expect(isRead('c'), isFalse);
+
+    repository
+      ..failSaves = true
+      ..gate.complete();
+    expect(await save, isFalse);
+
+    final failure = container
+        .read(noticesViewModelProvider)
+        .requireValue
+        .lastFailure;
+    expect(isRead('c'), isTrue);
+    expect(failure?.isRead, isFalse, reason: 'Retry must mark it unread');
+  });
+
+  test('mark unread is ignored while mark all read is saving', () async {
+    final all = viewModel().markAllRead();
+
+    expect(await viewModel().markUnread('a'), isFalse);
+
+    repository.gate.complete();
+    await all;
+    expect(repository.saveCalls, 1);
+    expect(isRead('a'), isTrue);
+  });
+
   test('filters: unread keeps the opened card, categories match', () async {
     final filter = container.read(noticeFilterViewModelProvider.notifier);
 
@@ -148,5 +214,16 @@ void main() {
 
     filter.select(NoticeFilter.exams);
     expect(container.read(visibleNoticesProvider).map((n) => n.id), ['c']);
+  });
+
+  test('a notice opened under All does not show under Unread', () async {
+    repository.gate.complete();
+    await viewModel().toggle('a');
+
+    container
+        .read(noticeFilterViewModelProvider.notifier)
+        .select(NoticeFilter.unread);
+
+    expect(container.read(visibleNoticesProvider).map((n) => n.id), ['b']);
   });
 }

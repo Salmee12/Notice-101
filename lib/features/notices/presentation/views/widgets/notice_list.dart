@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/widgets/action_snack_bar.dart';
 import '../../../../../core/widgets/empty_view.dart';
+import '../../../domain/entities/notice.dart';
 import '../../providers/notices_providers.dart';
 import '../../viewmodels/notice_filter_viewmodel.dart';
 import '../../viewmodels/notices_state.dart';
@@ -61,12 +63,37 @@ class NoticeList extends ConsumerWidget {
                     notice: notice,
                     isExpanded: notice.id == state.expandedId,
                     onTap: () => viewModel.toggle(notice.id),
+                    onSwipe: () => _swipe(context, viewModel, notice),
                   );
                 },
               ),
             ),
         ],
       ),
+    );
+  }
+
+  /// Flips read/unread. Undo is offered once the change is saved; a failed
+  /// save shows the screen's Retry snackbar instead.
+  Future<void> _swipe(
+    BuildContext context,
+    NoticesViewModel viewModel,
+    Notice notice,
+  ) async {
+    final (id, wasRead) = (notice.id, notice.isRead);
+    final saved = await (wasRead
+        ? viewModel.markUnread(id)
+        : viewModel.markRead(id));
+    if (!saved || !context.mounted) return;
+
+    showActionSnackBar(
+      context,
+      message: context.tr(
+        wasRead ? 'feedback.marked_unread' : 'feedback.marked_read',
+      ),
+      actionLabel: context.tr('feedback.undo'),
+      onAction: () =>
+          wasRead ? viewModel.markRead(id) : viewModel.markUnread(id),
     );
   }
 }

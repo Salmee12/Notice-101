@@ -15,6 +15,9 @@ import '../debug/debug_switch.dart';
 /// - `POST /notices/{id}/read`     -> `{ id, is_read: true }`
 /// - `POST /notices/read-all`      -> `{ updated: <count> }`
 ///
+/// Added for the swipe bonus, which the brief has no endpoint for:
+/// - `POST /notices/{id}/unread`   -> `{ id, is_read: false }`
+///
 /// Read flags live in memory, so the next GET returns what was saved.
 /// The seed file stores only a time of day plus `day_offset`; the adapter
 /// turns them into full timestamps relative to "now", so the list always
@@ -44,7 +47,7 @@ class MockNoticesAdapter implements HttpClientAdapter {
   /// The in-memory "database", loaded from the seed file on first use.
   List<Map<String, dynamic>>? _notices;
 
-  static final _markReadPath = RegExp(r'^/notices/([^/]+)/read$');
+  static final _markOnePath = RegExp(r'^/notices/([^/]+)/(read|unread)$');
 
   @override
   Future<ResponseBody> fetch(
@@ -92,13 +95,14 @@ class MockNoticesAdapter implements HttpClientAdapter {
       return _json({'updated': updated});
     }
 
-    final match = _markReadPath.firstMatch(path);
+    final match = _markOnePath.firstMatch(path);
     if (options.method == 'POST' && match != null) {
       final id = match.group(1);
       final index = notices.indexWhere((n) => n['id'] == id);
       if (index == -1) return _json({'error': 'not_found'}, 404);
-      notices[index]['is_read'] = true;
-      return _json({'id': id, 'is_read': true});
+      final isRead = match.group(2) == 'read';
+      notices[index]['is_read'] = isRead;
+      return _json({'id': id, 'is_read': isRead});
     }
 
     return _json({'error': 'not_found'}, 404);

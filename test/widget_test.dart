@@ -23,7 +23,7 @@ void main() {
     repository = FakeNoticesRepository([
       notice('a'),
       notice('b'),
-      notice('c', isRead: true),
+      notice('c', isRead: true, link: 'https://example.com/file.pdf'),
     ]);
   });
 
@@ -103,6 +103,36 @@ void main() {
     await tester.tap(find.text('RETRY'));
     await tester.pumpAndSettle();
     expect(find.text('New'), findsOneWidget);
+  });
+
+  testWidgets('swiping marks read or unread, and UNDO reverts it', (
+    tester,
+  ) async {
+    repository.gate.complete();
+    await pumpApp(tester);
+
+    await tester.drag(find.text('Title a'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('New'), findsOneWidget);
+    expect(find.text('Marked as read'), findsOneWidget);
+    expect(find.text('Body a'), findsNothing);
+
+    await tester.tap(find.text('UNDO'));
+    await tester.pumpAndSettle();
+    expect(find.text('New'), findsNWidgets(2));
+
+    await tester.drag(find.text('Title c'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('New'), findsNWidgets(3));
+    expect(find.text('Marked as unread'), findsOneWidget);
+  });
+
+  testWidgets('only a notice with a link has an attachment chip', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    expect(find.text('Attachment'), findsOneWidget);
   });
 
   testWidgets('a failed load shows Retry, which loads the list', (

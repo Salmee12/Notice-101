@@ -11,7 +11,7 @@ abstract class NoticesState with _$NoticesState {
   const factory NoticesState({
     required List<Notice> notices,
 
-    /// Notices with a mark-as-read save in flight. A second save for the
+    /// Notices with a read or unread save in flight. A second save for the
     /// same notice is ignored while its ID is here (double-tap guard).
     @Default(<String>{}) Set<String> savingIds,
 
@@ -27,16 +27,18 @@ abstract class NoticesState with _$NoticesState {
   }) = _NoticesState;
 }
 
-/// A rolled-back save. [noticeId] is null for "Mark all read".
+/// A rolled-back save. [noticeId] is null for "Mark all read"; [isRead] is
+/// what the save tried to set.
 ///
 /// Deliberately not freezed: equality is by identity, so two failures in a
 /// row for the same notice are both reported to the screen.
 final class SaveFailure {
-  SaveFailure.markRead(String this.noticeId);
+  SaveFailure.one(String this.noticeId, {required this.isRead});
 
-  SaveFailure.markAll() : noticeId = null;
+  SaveFailure.markAll() : noticeId = null, isRead = true;
 
   final String? noticeId;
+  final bool isRead;
 
   bool get isMarkAll => noticeId == null;
 }

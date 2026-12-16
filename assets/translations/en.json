@@ -8,7 +8,10 @@
   "notices": {
     "title": "Notices",
     "mark_all_read": "Mark all read",
+    "mark_read": "Mark read",
+    "mark_unread": "Mark unread",
     "new_label": "New",
+    "attachment": "Attachment",
     "unread_count": {
       "zero": "No unread notices",
       "one": "{} unread notice",
@@ -40,8 +43,8 @@
   },
   "feedback": {
     "mark_read_failed": "Couldn't mark as read",
+    "mark_unread_failed": "Couldn't mark as unread",
     "mark_all_read_failed": "Couldn't mark all as read",
-    "all_marked_read": "All notices marked as read",
     "marked_read": "Marked as read",
     "marked_unread": "Marked as unread",
     "retry": "RETRY",
@@ -53,8 +56,7 @@
     "unknown": "Something went wrong. Please try again."
   },
   "a11y": {
-    "loading": "Loading notices",
-    "attachment": "Attachment"
+    "loading": "Loading notices"
   },
   "debug": {
     "fail_next_load": "Fail next load",

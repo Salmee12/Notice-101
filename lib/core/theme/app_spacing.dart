@@ -14,7 +14,6 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
     required this.xxl,
     required this.radiusSm,
     required this.radiusMd,
-    required this.radiusLg,
     required this.iconTile,
   });
 
@@ -28,7 +27,6 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
 
   final double radiusSm;
   final double radiusMd;
-  final double radiusLg;
 
   /// Size of the square category icon tile on a notice card.
   final double iconTile;
@@ -43,7 +41,6 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
     xxl: 32,
     radiusSm: 8,
     radiusMd: 12,
-    radiusLg: 20,
     iconTile: 40,
   );
 
@@ -58,7 +55,6 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
     double? xxl,
     double? radiusSm,
     double? radiusMd,
-    double? radiusLg,
     double? iconTile,
   }) {
     return AppSpacing(
@@ -71,7 +67,6 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
       xxl: xxl ?? this.xxl,
       radiusSm: radiusSm ?? this.radiusSm,
       radiusMd: radiusMd ?? this.radiusMd,
-      radiusLg: radiusLg ?? this.radiusLg,
       iconTile: iconTile ?? this.iconTile,
     );
   }
@@ -90,7 +85,6 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
       xxl: l(xxl, other.xxl),
       radiusSm: l(radiusSm, other.radiusSm),
       radiusMd: l(radiusMd, other.radiusMd),
-      radiusLg: l(radiusLg, other.radiusLg),
       iconTile: l(iconTile, other.iconTile),
     );
   }

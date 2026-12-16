@@ -76,6 +76,19 @@ void main() {
     expect(isRead(afterRestart, 'n_001'), isTrue);
   });
 
+  test('unread survives an app restart, even if it started as read', () async {
+    final repo = buildRepo();
+    expect(isRead(await repo.getNotices(), 'n_002'), isTrue);
+
+    await repo.markUnread('n_002');
+
+    expect(isRead(await repo.getNotices(), 'n_002'), isFalse);
+    expect(isRead(await buildRepo().getNotices(), 'n_002'), isFalse);
+
+    await repo.markRead('n_002');
+    expect(isRead(await buildRepo().getNotices(), 'n_002'), isTrue);
+  });
+
   test('mark all read survives an app restart', () async {
     final repo = buildRepo();
     await repo.getNotices();
