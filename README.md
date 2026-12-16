@@ -108,7 +108,7 @@ A tap travels: widget → `NoticesViewModel` → `NoticesRepository` (contract) 
 - Provide warning for every pending assignments nearing deadline like Google Classroom
 
 
-## Screenshots
+## Screenshots and recording
 
 | Notices | Notice opened | Save failed |
 | --- | --- | --- |
@@ -117,6 +117,8 @@ A tap travels: widget → `NoticesViewModel` → `NoticesRepository` (contract) 
 | Loading | Empty | Error |
 | --- | --- | --- |
 | ![Loading](screenshots/App%20screens/Loading.jpg) | ![Empty](screenshots/App%20screens/Empty.jpg) | ![Error](screenshots/App%20screens/Error.jpg) |
+
+[Watch the screen recording](screenshots/App%20screens/screen%20record.mp4)
 
 ## AI usage log
 
